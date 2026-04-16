@@ -20,7 +20,7 @@ scikit-learn
 statsmodels # Useful for statistical analyses (ANOVA, t-test, etc.)
 
 # Advanced Deep Learning (DL) or Structural Models (Optional)
-#tensorflow
+tensorflow
 xgboost
 keras
 torch # pytorch
