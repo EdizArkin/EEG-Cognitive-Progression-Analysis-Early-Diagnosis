@@ -1,53 +1,77 @@
 # EEG-Cognitive-Progression-Analysis-Early-Diagnosis
 
-**AI-driven analysis of multimodal EEG/ERP signals for the early detection and prognosis tracking of Mild Cognitive Impairment (MCI) and related neurological disorders.**
+**Machine-learning pipeline for the early detection (diagnosis) and prognosis tracking of Mild Cognitive Impairment (MCI) from pre-extracted resting-state EEG and ERP features.**
 
-## 📋 Project Overview  
-This repository hosts the notebooks, analysis workflows, and documentation for a research project focusing on the use of electroencephalography (EEG) and event-related potentials (ERP) to detect and monitor cognitive decline (specifically MCI) at an early stage.
-
-## 🧠 Key Features  
-- Multimodal signal processing (resting-state EEG + ERP tasks)  
-- Machine learning / AI models for classification of MCI vs Healthy Controls (HC)  
-- Longitudinal and prognostic tracking of cognitive progression  
-- Notebook-driven, fully reproducible research pipeline  
-
-## 📂 Folder Structure  
-/README.md
-/LICENSE
-/.gitignore
-/DATA_CREDIT.md
-/data/ ← dataset files (included in repository; small and anonymized)
-/notebooks/ ← main Jupyter notebooks for preprocessing, analysis, and model training
-/src/ ← helper scripts and functions used in notebooks
-/results/ ← output figures, metrics, and intermediate results
-
-
-## 🗂️ Dataset  
-The primary dataset used in this project is sourced from the Harvard Dataverse repository.
-
-- **DOI:** doi:10.7910/DVN/GDGIVG  
-- **Persistent URL:** https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GDGIVG  
-- Detailed dataset acknowledgement and citation are provided in `DATA_CREDIT.md`.
-
-## 📌 Licensing & Credit  
-- The **code** in this repository is released under the MIT License (see `LICENSE`).  
-- The **dataset** is shared under the licence conditions specified by the original Harvard Dataverse record.  
-- Users must include proper acknowledgment of the dataset in any derived publication or reuse of this repository.  
-
-## 🧮 Reproducibility & Versioning  
-- All analyses are conducted in Jupyter Notebooks to ensure clarity and transparency.  
-- The environment and dependencies can be recreated via a `requirements.txt` or `environment.yml` file.  
-- Random seeds and configuration parameters are explicitly set in each notebook for consistent results.  
-- Data integrity is maintained by versioning through Git, with large raw files tracked and structured for efficient reuse.  
-
-## 📝 Citation  
-If you use this repository or its results in your research, please cite:  
-
-Ediz Arkın Kobak (2025). EEG-Cognitive-Progression-Analysis-Early-Diagnosis:
-AI-driven multimodal EEG/ERP pipeline for early detection and prognosis tracking of MCI and related neurological disorders.
-GitHub repository, https://github.com/EdizArkin/EEG-Cognitive-Progression-Analysis-Early-Diagnosis
-
-
-Also include the dataset citation provided in `DATA_CREDIT.md`.
+📄 Paper: E. A. Kobak *et al.*, *AI-Driven Brain Signal Analysis for Early Detection and Diagnosis of Neurological Disorders*, **IEEE ICHORA 2026** (oral presentation) — [doi:10.1109/ICHORA69329.2026.11537187](https://doi.org/10.1109/ICHORA69329.2026.11537187)
 
 ---
+
+## Key results
+
+| Task | Data | Best model | Validation | Result |
+|---|---|---|---|---|
+| **Diagnosis** — Healthy Control vs. MCI | 82 subjects (baseline) | XGBoost | stratified k-fold CV | **87.92% ± 6.71%** accuracy |
+| **Prognosis** — cognitive progression | 94 longitudinal observations | KNN | leave-one-out | **61.51% ± 13.86%** accuracy |
+
+- Works on the dataset's pre-extracted EEG/ERP features (622 spectral and temporal features after cleaning and integration); no raw-signal processing is performed
+- Data pipeline in Python (pandas, NumPy, scikit-learn); MNE-Python is used for topographic mapping and cluster-based permutation tests
+- Interpretability analysis (feature importance, t-SNE, parallel coordinates) points to **parietal and central** EEG biomarkers
+- A simple 1D CNN is included as a comparison for the prognosis task, with bootstrap confidence intervals
+
+**Limitations:** the cohort is small (82 subjects), so fold-to-fold variance is high and results should be read as exploratory rather than clinical-grade.
+
+## Pipeline
+
+Run the notebooks in this order:
+
+| # | Notebook | What it does |
+|---|---|---|
+| 1 | `integratedDataPreparation.ipynb` | Merges baseline and longitudinal tables with MCI scores; builds the binary diagnosis label and the progression attribute |
+| 2 | `eda.ipynb` | Data quality, missingness patterns, distributions |
+| 3 | `preprocessing.ipynb` | Cleaning, wide-format transformation, KNN imputation, encoding/scaling, feature selection and PCA |
+| 4 | `model.ipynb` | Model benchmarks, final diagnosis (XGBoost) and prognosis (KNN) models, interpretability analysis, 1D CNN comparison |
+| 5 | `modelStatistics.ipynb` | Statistical evaluation and confidence intervals of the final models |
+
+```
+├── data/
+│   ├── raw/          # original tables from Harvard Dataverse
+│   ├── integrated/   # merged baseline + longitudinal data
+│   └── processed/    # model-ready features
+├── *.ipynb           # pipeline notebooks (see table above)
+├── requirements.txt
+├── DATA_CREDIT.md
+└── LICENSE
+```
+
+## Quick start
+
+```bash
+git clone https://github.com/EdizArkin/EEG-Cognitive-Progression-Analysis-Early-Diagnosis.git
+cd EEG-Cognitive-Progression-Analysis-Early-Diagnosis
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+jupyter notebook
+```
+
+## Dataset
+
+Meghdadi, Amir, 2024, *Longitudinal EEG and ERP biosignatures of MCI*, Harvard Dataverse, V1 — [doi:10.7910/DVN/GDGIVG](https://doi.org/10.7910/DVN/GDGIVG). See `DATA_CREDIT.md` for the full acknowledgement and licence conditions.
+
+## Citation
+
+If you use this code, please cite the paper above and the dataset.
+
+```bibtex
+@inproceedings{kobak2026eeg,
+  title     = {AI-Driven Brain Signal Analysis for Early Detection and Diagnosis of Neurological Disorders},
+  author    = {Kobak, Ediz Ark{\i}n and others},
+  booktitle = {8th International Congress on Human-Computer Interaction, Optimization and Robotic Applications (ICHORA)},
+  year      = {2026},
+  publisher = {IEEE},
+  doi       = {10.1109/ICHORA69329.2026.11537187}
+}
+```
+
+## License
+
+Code: MIT (see `LICENSE`). Data: under the original Harvard Dataverse terms.
